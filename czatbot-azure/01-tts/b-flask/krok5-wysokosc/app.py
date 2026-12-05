@@ -46,7 +46,7 @@ def build_ssml(text: str, voice: str, rate: int, pitch: int, volume: int) -> str
     return (
         f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="{LOCALE}">'
         f"<voice name={quoteattr(voice)}>"
-        f'<prosody rate="{rate:+d}%" pitch="{pitch:+d}%" volume="{volume:+d}">{escape(text)}</prosody>'
+        f'<prosody rate="{rate:+d}%" pitch="{pitch:+d}%" volume="{volume}">{escape(text)}</prosody>'
         "</voice></speak>"
     )
 
@@ -79,10 +79,11 @@ def index():
         rate = max(-50, min(50, request.form.get("rate", 0, type=int)))
         # Wysokość: dokumentacja podaje stałe wartości od x-low (-45%) do x-high (+45%).
         pitch = max(-40, min(40, request.form.get("pitch", 0, type=int)))
+        volume = max (0, min(100, request.form.get("volume", 50, type=int)))
+
         wav = synthesize(text, voice, rate, pitch, volume)
         audio_b64 = base64.b64encode(wav).decode("ascii")
         # Glosnosc 
-        volume = max (0, min(100, request.form.get("volume", 0, type=int)))
     return render_template(
         "index.html", text=text, voice=voice, voices=voices, rate=rate, pitch=pitch, audio_b64=audio_b64, volume=volume
     )
